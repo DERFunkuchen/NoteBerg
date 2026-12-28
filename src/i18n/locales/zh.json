@@ -144,6 +144,10 @@
       "cardSizeSmall": "小",
       "cardSizeMedium": "中",
       "cardSizeLarge": "大",
+      "handedness": "惯用手",
+      "handednessDesc": "选择左手后，画笔栏和橡皮擦栏会移到笔记的右侧边缘，远离书写的手",
+      "handednessRight": "右手",
+      "handednessLeft": "左手",
       "autoGainAggressiveness": "录音增益增强",
       "autoGainAggressivenessDesc": "新录音的默认设置：在嘈杂而持续的背景噪音中（例如开车时），应在多大程度上增强轻声说话。数值越高，背景噪音本身也可能变得更响。可在录音过程中单独调整。"
     },

@@ -16,6 +16,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * rendered the form.
  */
 describe("section visibility per build", () => {
+  /** The stored writing hand the form reads, and the setter it calls. */
+  let handedness;
+  const setHandedness = vi.fn();
+
   /** Render the settings form as one of the two builds. */
   async function render({ nextcloud }) {
     vi.resetModules();
@@ -38,6 +42,8 @@ describe("section visibility per build", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => handedness,
+      setHandedness,
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({
@@ -91,6 +97,8 @@ describe("section visibility per build", () => {
 
   beforeEach(() => {
     vi.unstubAllEnvs();
+    handedness = "right";
+    setHandedness.mockClear();
   });
 
   it("offers recognition settings on Nextcloud", async () => {
@@ -185,6 +193,103 @@ describe("section visibility per build", () => {
       const appearance = container.querySelector('[data-section="appearance"]');
 
       expect(appearance.querySelectorAll(".setting-item").length).toBeLessThan(8);
+    }
+  });
+
+  it("offers the writing hand in Appearance on both builds, right-handed until chosen", async () => {
+    for (const nextcloud of [false, true]) {
+      const container = await render({ nextcloud });
+      const selects = container.querySelectorAll("#handedness-select");
+      expect(selects.length).toBe(1);
+      const select = selects[0];
+
+      expect(select.closest(".settings-section").dataset.section).toBe("appearance");
+      expect(select.closest(".setting-item")).not.toBeNull();
+      expect([...select.options].map((o) => o.value)).toEqual(["right", "left"]);
+      expect(select.value).toBe("right");
+    }
+  });
+
+  it("labels the writing hand row and its two choices", async () => {
+    const container = await render({ nextcloud: true });
+    const select = container.querySelector("#handedness-select");
+    const row = select.closest(".setting-item");
+
+    expect(row.querySelector(".setting-name").textContent.trim()).toBe(
+      "settings.appearance.handedness",
+    );
+    expect(row.querySelector(".setting-description").textContent.trim()).toBe(
+      "settings.appearance.handednessDesc",
+    );
+    expect([...select.options].map((o) => o.textContent.trim())).toEqual([
+      "settings.appearance.handednessRight",
+      "settings.appearance.handednessLeft",
+    ]);
+  });
+
+  it("shows left-handed when that is the stored writing hand", async () => {
+    handedness = "left";
+    for (const nextcloud of [false, true]) {
+      const container = await render({ nextcloud });
+      expect(container.querySelector("#handedness-select").value).toBe("left");
+    }
+  });
+
+  it("stores the writing hand and tells the open note as soon as it is changed", async () => {
+    for (const nextcloud of [false, true]) {
+      const container = await render({ nextcloud });
+      setHandedness.mockClear();
+      const announced = vi.fn();
+      window.addEventListener("handednesschange", announced);
+      try {
+        const select = container.querySelector("#handedness-select");
+        select.value = "left";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+
+        expect(setHandedness).toHaveBeenCalledTimes(1);
+        expect(setHandedness).toHaveBeenCalledWith("left");
+        expect(announced).toHaveBeenCalledTimes(1);
+
+        select.value = "right";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+
+        expect(setHandedness).toHaveBeenCalledTimes(2);
+        expect(setHandedness).toHaveBeenLastCalledWith("right");
+        expect(announced).toHaveBeenCalledTimes(2);
+      } finally {
+        window.removeEventListener("handednesschange", announced);
+      }
+    }
+  });
+
+  it("has stored the writing hand before it tells the open note", async () => {
+    // The note reads the preference when the event arrives: the other order
+    // would leave the bars where they were until the next change.
+    const container = await render({ nextcloud: false });
+    let storedWhenAnnounced = null;
+    const announced = () => {
+      storedWhenAnnounced = setHandedness.mock.calls.length;
+    };
+    window.addEventListener("handednesschange", announced);
+    try {
+      const select = container.querySelector("#handedness-select");
+      select.value = "left";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      expect(storedWhenAnnounced).toBe(1);
+    } finally {
+      window.removeEventListener("handednesschange", announced);
+    }
+  });
+
+  it("says nothing about the writing hand while the form is merely drawn", async () => {
+    const announced = vi.fn();
+    window.addEventListener("handednesschange", announced);
+    try {
+      await render({ nextcloud: false });
+      expect(setHandedness).not.toHaveBeenCalled();
+      expect(announced).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener("handednesschange", announced);
     }
   });
 
@@ -304,6 +409,8 @@ describe("settings navigation", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => "right",
+      setHandedness: () => {},
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({
@@ -547,6 +654,8 @@ describe("settings shown per recognition method", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => "right",
+      setHandedness: () => {},
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({
@@ -652,6 +761,8 @@ describe("settings shown per recognition method", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => "right",
+      setHandedness: () => {},
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({
@@ -728,6 +839,8 @@ describe("settings shown per recognition method", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => "right",
+      setHandedness: () => {},
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({
@@ -1095,6 +1208,8 @@ describe("synchronous-server timeout warning", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => "right",
+      setHandedness: () => {},
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({
@@ -1201,6 +1316,8 @@ describe("endpoint field shape per build", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => "right",
+      setHandedness: () => {},
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({
@@ -1357,6 +1474,8 @@ describe("credential field autofill", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => "right",
+      setHandedness: () => {},
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({
@@ -1486,6 +1605,8 @@ describe("central administration hides what the user cannot change", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => "right",
+      setHandedness: () => {},
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({
@@ -1611,6 +1732,8 @@ describe("the notebook sharing setting", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => "right",
+      setHandedness: () => {},
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({
@@ -1813,6 +1936,8 @@ describe("sync service sections", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => "right",
+      setHandedness: () => {},
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({
@@ -2067,6 +2192,8 @@ describe("MCP settings platform availability", () => {
       getCardSize: () => "medium",
       setCardSize: () => {},
       getAvailableCardSizes: () => ["small", "medium", "large"],
+      getHandedness: () => "right",
+      setHandedness: () => {},
     }));
     vi.doMock("../modules/masterPassword.js", () => ({ isMasterPasswordSet: async () => false }));
     vi.doMock("../modules/recognition/recognitionSettings.js", () => ({

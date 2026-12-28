@@ -18,6 +18,8 @@ const RESERVED_SELECTORS = [
 ];
 /** How long measured rectangles are trusted (they change on resize and show/hide only). */
 const RESERVED_TTL_MS = 1000;
+/** Width of the pen and eraser bars (NoteCanvas.css, --note-canvas-tool-column). */
+const TOOL_COLUMN_WIDTH = 40;
 
 /** The other controls' rectangles, relative to the scroller container. */
 function measureReserved(nc, container) {
@@ -36,6 +38,15 @@ function measureReserved(nc, container) {
       top: r.top - origin.top,
       right: r.right - origin.left,
       bottom: r.bottom - origin.top,
+    });
+  }
+  // Left-handed layout: the pen and eraser bars hang over the right edge
+  if (container.closest(".note-canvas--left-handed")) {
+    rects.push({
+      left: origin.width - TOOL_COLUMN_WIDTH,
+      top: 0,
+      right: origin.width,
+      bottom: origin.height,
     });
   }
   nc._pageButtonReserved = { at: now, rects };

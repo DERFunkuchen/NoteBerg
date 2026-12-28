@@ -144,6 +144,10 @@
       "cardSizeSmall": "Klein",
       "cardSizeMedium": "Mittel",
       "cardSizeLarge": "Groß",
+      "handedness": "Schreibhand",
+      "handednessDesc": "Linkshändig verschiebt die Stift- und Radiererleiste an den rechten Rand der Notiz, weg von der Schreibhand",
+      "handednessRight": "Rechtshändig",
+      "handednessLeft": "Linkshändig",
       "autoGainAggressiveness": "Aufnahme-Verstärkung",
       "autoGainAggressivenessDesc": "Standard für neue Aufnahmen: Wie stark leise Sprache bei lautem, gleichmäßigem Hintergrundgeräusch (z. B. beim Autofahren) verstärkt wird. Höhere Werte können auch das Hintergrundgeräusch selbst lauter machen. Kann während einer laufenden Aufnahme individuell angepasst werden."
     },

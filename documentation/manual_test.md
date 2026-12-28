@@ -30,6 +30,7 @@ The browser part of these areas runs in `e2e/`; what needs native hardware or di
 | Master password, unlock prompt | `security.e2e.js` | 9.1: the real keychain |
 | Backup cancel paths, encrypted round trip | `backup.e2e.js` | Section 10: everything on Android; 10.7: Windows dialogs and zip interop |
 | Saving when the app is hidden and then killed | `canvas.e2e.js` | 11.1: that the Android WebView reports the hide |
+| Left-handed layout: bars at the right edge, floating controls beside them | `toolbar.e2e.js` | 2.3: the resting hand on real hardware |
 
 ## How to use it
 
@@ -65,6 +66,7 @@ The browser part of these areas runs in `e2e/`; what needs native hardware or di
 |---|---|---|---|---|
 | 2.1 ★ | A W | Write a few lines quickly with a real stylus, then pinch-zoom and pan with two fingers. | Strokes stay smooth, with no gaps or straight-line shortcuts, and keep up with the pen tip. Zoom and pan follow the fingers without stutter. | Real digitiser timing and coalesced events, which CDP input cannot reproduce |
 | 2.2 | N | Draw in Chrome and in Firefox. | Ink works in both. (Some lag in Chrome on Android is a known, unfixable limitation.) | Browser input paths |
+| 2.3 | A W N | Settings › Appearance: set Writing hand to Left-handed with a note open behind the dialog. Close settings. Pen, expand its settings, eraser, eraser size. Open a note with a PDF and one with headings; on N enter fullscreen. Write with the left hand, palm resting. | The bars switch to the right edge at once, without reopening the note. The presets stay at the edge when the settings open. Navigator, sound button, page button and fullscreen exit are beside the bar, never under it. The resting hand changes no pen. Right-handed restores the old layout. | Left-handed layout on a real pen device (CSS only: no unit test sees it) |
 
 ## 3. Text editor
 

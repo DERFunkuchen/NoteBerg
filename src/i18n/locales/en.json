@@ -144,6 +144,10 @@
       "cardSizeSmall": "Small",
       "cardSizeMedium": "Medium",
       "cardSizeLarge": "Large",
+      "handedness": "Writing hand",
+      "handednessDesc": "Left-handed moves the pen and eraser bars to the right edge of the note, away from your writing hand",
+      "handednessRight": "Right-handed",
+      "handednessLeft": "Left-handed",
       "autoGainAggressiveness": "Recording gain boost",
       "autoGainAggressivenessDesc": "Default for new recordings: how hard to boost quiet speech in loud, steady background noise (e.g. driving). Higher can also make the background noise itself louder. Can be adjusted per recording while it is running."
     },

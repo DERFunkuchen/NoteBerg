@@ -7,7 +7,7 @@ import { APP_NAME, APP_VERSION_WITH_BUILD, PROJECT_URL } from "../config.js";
 import { changeLanguage, getCurrentLanguage, t } from "../i18n/index.js";
 import { applyAnswer, isRatingSupported, openStoreListing } from "../modules/appRating.js";
 import { getAutoGainAggressiveness, setAutoGainAggressiveness } from "../modules/audioSettings.js";
-import { getCardSize, setCardSize } from "../modules/displayPrefs.js";
+import { getCardSize, getHandedness, setCardSize, setHandedness } from "../modules/displayPrefs.js";
 import { resetAllHelp } from "../modules/helpGuidance.js";
 import { isSharingEnabled, setSharingEnabled } from "../modules/sharing/enabled.js";
 import { getSetting, purgeLocalData, setSetting } from "../modules/storage.js";
@@ -521,6 +521,7 @@ export async function renderSettings(container) {
         </div>`;
 
   const cardSize = getCardSize();
+  const handedness = getHandedness();
   const pdfInvertDarkMode = getPdfInvertDarkMode();
   // Native-only: recording does not exist on the Nextcloud build.
   const autoGainAggressiveness = IS_NEXTCLOUD ? 0 : getAutoGainAggressiveness();
@@ -797,6 +798,17 @@ export async function renderSettings(container) {
             <option value="small" ${cardSize === "small" ? "selected" : ""}>${t("settings.appearance.cardSizeSmall")}</option>
             <option value="medium" ${cardSize === "medium" ? "selected" : ""}>${t("settings.appearance.cardSizeMedium")}</option>
             <option value="large" ${cardSize === "large" ? "selected" : ""}>${t("settings.appearance.cardSizeLarge")}</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <span class="setting-name">${t("settings.appearance.handedness")}</span>
+            <span class="setting-description">${t("settings.appearance.handednessDesc")}</span>
+          </div>
+          <select id="handedness-select" class="setting-control">
+            <option value="right" ${handedness === "right" ? "selected" : ""}>${t("settings.appearance.handednessRight")}</option>
+            <option value="left" ${handedness === "left" ? "selected" : ""}>${t("settings.appearance.handednessLeft")}</option>
           </select>
         </div>
 
@@ -1773,6 +1785,13 @@ export async function renderSettings(container) {
     if (overviewContent?.offsetParent !== null) {
       window.dispatchEvent(new CustomEvent("renderoverview"));
     }
+  });
+
+  // Writing hand: a note open behind the dialog switches at once
+  const handednessSelect = container.querySelector("#handedness-select");
+  handednessSelect?.addEventListener("change", () => {
+    setHandedness(handednessSelect.value);
+    window.dispatchEvent(new CustomEvent("handednesschange"));
   });
 
   // Attach event listeners to theme toggle buttons

@@ -144,6 +144,10 @@
       "cardSizeSmall": "작게",
       "cardSizeMedium": "보통",
       "cardSizeLarge": "크게",
+      "handedness": "주로 쓰는 손",
+      "handednessDesc": "왼손잡이를 선택하면 펜과 지우개 막대가 노트의 오른쪽 가장자리로 이동하여 쓰는 손에 닿지 않습니다",
+      "handednessRight": "오른손잡이",
+      "handednessLeft": "왼손잡이",
       "autoGainAggressiveness": "녹음 게인 부스트",
       "autoGainAggressivenessDesc": "새 녹음의 기본값: 운전 중과 같이 크고 지속적인 배경 소음 속에서 작은 목소리를 얼마나 증폭할지 설정합니다. 값을 높이면 배경 소음 자체도 커질 수 있습니다. 녹음 중에 개별적으로 조정할 수 있습니다."
     },

@@ -1383,6 +1383,130 @@ describe("NoteCanvas Class", () => {
     });
   });
 
+  // The writing hand (Settings, Appearance) is kept per device in localStorage.
+  // Left-handed is one class on the editor root; where the bars then hang is
+  // CSS, which jsdom does not apply (e2e/toolbar.e2e.js covers that).
+  describe("the left-handed layout", () => {
+    const LEFT_HANDED = "note-canvas--left-handed";
+    const isLeftHanded = () => noteCanvas.containerElement.classList.contains(LEFT_HANDED);
+    const announce = () => window.dispatchEvent(new CustomEvent("handednesschange"));
+    // load() defers a task render by a timer that only the next destroy() of
+    // the same load clears: let it run before the editor is loaded again
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    afterEach(() => {
+      localStorage.removeItem("handedness");
+    });
+
+    it("is off for a user who never chose a writing hand", async () => {
+      await noteCanvas.load("note-1");
+      expect(noteCanvas.containerElement.classList.contains("note-canvas")).toBe(true);
+      expect(isLeftHanded()).toBe(false);
+    });
+
+    it("is off for a right-handed user", async () => {
+      localStorage.setItem("handedness", "right");
+      await noteCanvas.load("note-1");
+      expect(noteCanvas.containerElement.classList.contains("note-canvas")).toBe(true);
+      expect(isLeftHanded()).toBe(false);
+    });
+
+    it("is on from the start for a left-handed user, and stays on through the modes", async () => {
+      localStorage.setItem("handedness", "left");
+      await noteCanvas.load("note-1");
+      expect(noteCanvas.containerElement.classList.contains("note-canvas")).toBe(true);
+      expect(isLeftHanded()).toBe(true);
+
+      noteCanvas._setMode("draw");
+      expect(noteCanvas.containerElement.classList.contains("note-canvas--draw-mode")).toBe(true);
+      expect(isLeftHanded()).toBe(true);
+
+      noteCanvas._setMode("eraser");
+      expect(noteCanvas.containerElement.classList.contains("note-canvas--eraser-mode")).toBe(true);
+      expect(isLeftHanded()).toBe(true);
+
+      noteCanvas._setMode("pan");
+      expect(isLeftHanded()).toBe(true);
+    });
+
+    it("is off for a corrupt stored value", async () => {
+      localStorage.setItem("handedness", "sideways");
+      await noteCanvas.load("note-1");
+      expect(isLeftHanded()).toBe(false);
+    });
+
+    it("survives loading a second note into the same editor", async () => {
+      localStorage.setItem("handedness", "left");
+      await noteCanvas.load("note-1");
+      await settle();
+      await noteCanvas.load("note-1");
+      expect(isLeftHanded()).toBe(true);
+    });
+
+    it("follows the preference as it is when the next note loads", async () => {
+      localStorage.setItem("handedness", "left");
+      await noteCanvas.load("note-1");
+      await settle();
+      localStorage.setItem("handedness", "right");
+      await noteCanvas.load("note-1");
+      expect(noteCanvas.containerElement.classList.contains("note-canvas")).toBe(true);
+      expect(isLeftHanded()).toBe(false);
+    });
+
+    it("switches at once when the setting changes over the open note, both ways", async () => {
+      await noteCanvas.load("note-1");
+      noteCanvas._setMode("draw");
+
+      localStorage.setItem("handedness", "left");
+      announce();
+      expect(isLeftHanded()).toBe(true);
+      // Only the one class changes: the note stays as it was
+      expect(noteCanvas.containerElement.classList.contains("note-canvas")).toBe(true);
+      expect(noteCanvas.containerElement.classList.contains("note-canvas--draw-mode")).toBe(true);
+
+      localStorage.setItem("handedness", "right");
+      announce();
+      expect(isLeftHanded()).toBe(false);
+      expect(noteCanvas.containerElement.classList.contains("note-canvas--draw-mode")).toBe(true);
+    });
+
+    it("does not switch until the change is announced", async () => {
+      await noteCanvas.load("note-1");
+      localStorage.setItem("handedness", "left");
+      expect(isLeftHanded()).toBe(false);
+    });
+
+    it("stays as it is when the same hand is announced again", async () => {
+      localStorage.setItem("handedness", "left");
+      await noteCanvas.load("note-1");
+      announce();
+      announce();
+      expect(isLeftHanded()).toBe(true);
+    });
+
+    it("has the page button placed again when the setting changes, measuring the other controls anew", async () => {
+      await noteCanvas.load("note-1");
+      // What the page button keeps of the other controls' rectangles (pageControls.js)
+      noteCanvas._pageButtonReserved = { at: Date.now(), rects: [] };
+
+      localStorage.setItem("handedness", "left");
+      announce();
+
+      expect(noteCanvas._pageButtonReserved).toBeNull();
+    });
+
+    it("stops listening when the note is closed", async () => {
+      await noteCanvas.load("note-1");
+      const root = noteCanvas.containerElement;
+      await noteCanvas.destroy();
+
+      localStorage.setItem("handedness", "left");
+      announce();
+
+      expect(root.classList.contains(LEFT_HANDED)).toBe(false);
+    });
+  });
+
   // Looking for other people's changes to the open note belongs to notebook
   // sharing, a preview that is off until the user turns it on. Off, the open note
   // is refreshed only by the periodic sync, as before sharing existed.

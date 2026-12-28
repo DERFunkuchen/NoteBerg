@@ -2010,3 +2010,69 @@
   flex-direction: column;
   gap: 4px;
 }
+
+/* ==========================================================================
+   Left-handed layout (Settings › Appearance › Writing hand, displayPrefs.js)
+   The pen and eraser bars hang down the right edge instead of the left, and
+   the controls floating at the right edge step in by one bar width, so the
+   bars never cover them. The same width: TOOL_COLUMN_WIDTH in
+   pdfPages/pageControls.js.
+   ========================================================================== */
+
+.note-canvas--left-handed {
+  --note-canvas-tool-column: calc(var(--toolbar-btn-size) + 11px); /* bar and its border */
+}
+
+.note-canvas--left-handed .note-canvas-toolbar__pen-dialog,
+.note-canvas--left-handed .note-canvas-toolbar__eraser-dialog {
+  left: auto;
+  right: 0;
+  border-left: 1px solid var(--border-primary, #e2e8f0);
+  border-right: none;
+}
+
+/* The presets stay at the screen edge; the settings open towards the page */
+.note-canvas--left-handed .note-canvas-toolbar__pen-dialog {
+  flex-direction: row-reverse;
+}
+
+.note-canvas--left-handed .note-canvas-toolbar__pen-dialog--expanded {
+  box-shadow: -2px 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.note-canvas--left-handed .note-canvas-toolbar__presets {
+  border-right: none;
+  border-left: 1px solid var(--border-primary, #e2e8f0);
+}
+
+.note-canvas--left-handed .note-canvas-toolbar__presets:last-child {
+  border-left: none;
+}
+
+/* Expand and collapse arrows point the way the settings open */
+.note-canvas--left-handed .note-canvas-toolbar__expand-btn svg {
+  transform: scaleX(-1);
+}
+
+.note-canvas--left-handed .note-canvas-toolbar__eraser-size-dialog {
+  left: auto;
+  right: 42px;
+  box-shadow: -2px 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.note-canvas--left-handed .note-navigator {
+  right: calc(16px + var(--note-canvas-tool-column));
+}
+
+:is(body, #app) .note-canvas--left-handed .sound-dialog__trigger-btn {
+  right: calc(64px + var(--note-canvas-tool-column));
+}
+
+.note-canvas--left-handed .sound-dialog {
+  right: calc(8px + var(--note-canvas-tool-column));
+  width: min(450px, calc(100% - 16px - var(--note-canvas-tool-column)));
+}
+
+.note-canvas--left-handed .note-canvas__fullscreen-exit {
+  right: calc(16px + var(--note-canvas-tool-column));
+}

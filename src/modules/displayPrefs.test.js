@@ -19,9 +19,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getAvailableCardSizes,
   getCardSize,
+  getHandedness,
   getScratchOutEnabled,
   migrateCardSizeFromSettings,
   setCardSize,
+  setHandedness,
   setScratchOutEnabled,
 } from "./displayPrefs.js";
 
@@ -67,6 +69,61 @@ describe("getCardSize / setCardSize", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     setCardSize("gigantic");
     expect(getCardSize()).toBe("medium");
+  });
+});
+
+describe("getHandedness / setHandedness", () => {
+  it("defaults to right-handed when nothing is stored", () => {
+    expect(getHandedness()).toBe("right");
+  });
+
+  it("round-trips left and right", () => {
+    setHandedness("left");
+    expect(getHandedness()).toBe("left");
+    setHandedness("right");
+    expect(getHandedness()).toBe("right");
+  });
+
+  it("persists to localStorage under the key the note editor reads", () => {
+    setHandedness("left");
+    expect(localStorage.getItem("handedness")).toBe("left");
+    setHandedness("right");
+    expect(localStorage.getItem("handedness")).toBe("right");
+  });
+
+  it("stores nothing by merely reading the default", () => {
+    getHandedness();
+    expect(localStorage.getItem("handedness")).toBeNull();
+  });
+
+  it("falls back to right-handed for a corrupt stored value", () => {
+    // A stale/hand-edited value must not move the bars to the other edge.
+    localStorage.setItem("handedness", "sideways");
+    expect(getHandedness()).toBe("right");
+  });
+
+  it("warns about an invalid value and stores right-handed instead", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    setHandedness("left");
+    setHandedness("both");
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem("handedness")).toBe("right");
+    expect(getHandedness()).toBe("right");
+  });
+
+  it("does not warn about the two valid values", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    setHandedness("left");
+    setHandedness("right");
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("is kept apart from the card size", () => {
+    setCardSize("large");
+    setHandedness("left");
+    expect(getCardSize()).toBe("large");
+    expect(getHandedness()).toBe("left");
   });
 });
 

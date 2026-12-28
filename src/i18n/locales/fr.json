@@ -144,6 +144,10 @@
       "cardSizeSmall": "Petite",
       "cardSizeMedium": "Moyenne",
       "cardSizeLarge": "Grande",
+      "handedness": "Main d'écriture",
+      "handednessDesc": "Gaucher déplace les barres du stylo et de la gomme vers le bord droit de la note, loin de la main qui écrit",
+      "handednessRight": "Droitier",
+      "handednessLeft": "Gaucher",
       "autoGainAggressiveness": "Amplification à l'enregistrement",
       "autoGainAggressivenessDesc": "Réglage par défaut pour les nouveaux enregistrements : à quel point amplifier une voix faible dans un bruit de fond fort et constant (p. ex. en voiture). Une valeur plus élevée peut aussi rendre le bruit de fond plus fort. Réglable individuellement pendant un enregistrement en cours."
     },

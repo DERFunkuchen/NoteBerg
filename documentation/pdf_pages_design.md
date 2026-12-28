@@ -168,7 +168,8 @@ One floating page button (`pdfPages/pageControls.js`) for the **page in view**
   is in view and slides away with its bottom edge.
 - Never over the canvas's own controls (navigator toggle, sound trigger,
   fullscreen exit, share-ended banner): moves below them, or left if that
-  leaves the page. Pure function `pageButtonPosition(page, viewport, reserved)`
+  leaves the page. In the left-handed layout the column of the pen and eraser
+  bars at the right edge counts as one more. Pure function `pageButtonPosition(page, viewport, reserved)`
   in `pageButtonPlacement.js`; reserved areas are measured on resize or when a
   control appears, not per frame.
 - Hidden while a media item is selected, the selection bar or a context menu is

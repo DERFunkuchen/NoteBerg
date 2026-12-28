@@ -144,6 +144,10 @@
       "cardSizeSmall": "小",
       "cardSizeMedium": "中",
       "cardSizeLarge": "大",
+      "handedness": "利き手",
+      "handednessDesc": "左利きにすると、ペンと消しゴムのバーがノートの右端に移動し、書く手の邪魔になりません",
+      "handednessRight": "右利き",
+      "handednessLeft": "左利き",
       "autoGainAggressiveness": "録音のゲインブースト",
       "autoGainAggressivenessDesc": "新しい録音の既定値: 車の運転中などの大きく一定した背景ノイズの中で、小さな話し声をどれだけ強めるか。値を高くすると背景ノイズ自体も大きくなることがあります。録音中は個別に調整できます。"
     },

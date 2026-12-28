@@ -47,6 +47,7 @@ import {
 } from "../../modules/storage.js";
 import {
   closePageMenu,
+  invalidateReserved,
   renderPageButton,
   showPageMenu,
   stopPageButton,
@@ -94,7 +95,11 @@ function _isAndroid() {
   return typeof navigator !== "undefined" && /android/i.test(navigator.userAgent);
 }
 
-import { getScratchOutEnabled, setScratchOutEnabled } from "../../modules/displayPrefs.js";
+import {
+  getHandedness,
+  getScratchOutEnabled,
+  setScratchOutEnabled,
+} from "../../modules/displayPrefs.js";
 import { HELP_IDS } from "../../modules/helpGuidance.js";
 import { computeTakeIn, editorView } from "../../modules/liveTakeIn.js";
 import { fitRectToPage } from "../../modules/pageGeometry.js";
@@ -403,6 +408,7 @@ export class NoteCanvas {
     this._onScroll = this._onScroll.bind(this);
     this._onViewportResize = this._onViewportResize.bind(this);
     this._onThemeChange = this._onThemeChange.bind(this);
+    this._onHandednessChange = this._onHandednessChange.bind(this);
     this._onWheel = this._onWheel.bind(this);
     this._onPointerDownNav = this._onPointerDownNav.bind(this);
     this._onPointerMoveNav = this._onPointerMoveNav.bind(this);
@@ -778,6 +784,7 @@ export class NoteCanvas {
     // Clear container and setup layout
     this.containerElement.innerHTML = "";
     this.containerElement.className = "note-canvas";
+    this._applyHandedness();
     this.containerElement.style.touchAction = "none"; // Prevent browser gestures
 
     // 1. Toolbar Container (Fixed height at top)
@@ -2400,6 +2407,7 @@ export class NoteCanvas {
     window.addEventListener(SHARE_ENDED_EVENT, this._onShareEnded);
     window.addEventListener(SHARE_ACCESS_REDUCED_EVENT, this._onAccessReduced);
     window.addEventListener("themechange", this._onThemeChange);
+    window.addEventListener("handednesschange", this._onHandednessChange);
     window.addEventListener("recognition-job-complete", this._onRecognitionJobComplete);
 
     // Zoom via mouse wheel
@@ -3112,6 +3120,25 @@ export class NoteCanvas {
     if (!this.renderer) return;
     this.renderer.invalidatePdfRenderables();
     this.renderer.forceRedraw();
+  }
+
+  /**
+   * Left-handed layout: the pen and eraser bars hang on the right edge. All of
+   * it is CSS under this class (NoteCanvas.css, "Left-handed layout").
+   * @private
+   */
+  _applyHandedness() {
+    this.containerElement.classList.toggle("note-canvas--left-handed", getHandedness() === "left");
+  }
+
+  /**
+   * The setting changed in the settings dialog, over the open note.
+   * @private
+   */
+  _onHandednessChange() {
+    this._applyHandedness();
+    invalidateReserved(this);
+    updatePageButton(this);
   }
 
   /**
@@ -6920,6 +6947,7 @@ export class NoteCanvas {
 
     // Remove event listeners
     window.removeEventListener("themechange", this._onThemeChange);
+    window.removeEventListener("handednesschange", this._onHandednessChange);
     window.removeEventListener("datachange", this._onDataChange);
     window.removeEventListener(SHARE_ENDED_EVENT, this._onShareEnded);
     window.removeEventListener(SHARE_ACCESS_REDUCED_EVENT, this._onAccessReduced);

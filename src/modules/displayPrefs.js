@@ -18,6 +18,9 @@ const CARD_SIZE_STORAGE_KEY = "card_size";
 const CARD_SIZES = ["small", "medium", "large"];
 const DEFAULT_CARD_SIZE = "medium";
 const SCRATCH_OUT_STORAGE_KEY = "scratch_out_eraser";
+const HANDEDNESS_STORAGE_KEY = "handedness";
+const HANDEDNESS_VALUES = ["right", "left"];
+const DEFAULT_HANDEDNESS = "right";
 
 /**
  * Overview note-card size.
@@ -56,6 +59,27 @@ export function getScratchOutEnabled() {
  */
 export function setScratchOutEnabled(enabled) {
   localStorage.setItem(SCRATCH_OUT_STORAGE_KEY, String(enabled));
+}
+
+/**
+ * Which hand writes. "left" hangs the pen and eraser bars on the right edge of
+ * a note, away from the hand resting on the page.
+ * @returns {"right"|"left"}
+ */
+export function getHandedness() {
+  const stored = localStorage.getItem(HANDEDNESS_STORAGE_KEY);
+  return HANDEDNESS_VALUES.includes(stored) ? stored : DEFAULT_HANDEDNESS;
+}
+
+/**
+ * @param {"right"|"left"} handedness
+ */
+export function setHandedness(handedness) {
+  if (!HANDEDNESS_VALUES.includes(handedness)) {
+    console.warn(`Invalid handedness: ${handedness}. Using ${DEFAULT_HANDEDNESS}`);
+    handedness = DEFAULT_HANDEDNESS;
+  }
+  localStorage.setItem(HANDEDNESS_STORAGE_KEY, handedness);
 }
 
 /**
