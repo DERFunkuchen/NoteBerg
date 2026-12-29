@@ -3123,8 +3123,9 @@ export class NoteCanvas {
   }
 
   /**
-   * Left-handed layout: the pen and eraser bars hang on the right edge. All of
-   * it is CSS under this class (NoteCanvas.css, "Left-handed layout").
+   * Left-handed layout: the pen and eraser bars hang on the right edge. The
+   * layout is CSS under this class (NoteCanvas.css, "Left-handed layout"); the
+   * PDF page button keeps the bars' column clear (pdfPages/pageControls.js).
    * @private
    */
   _applyHandedness() {

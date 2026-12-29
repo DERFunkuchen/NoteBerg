@@ -145,9 +145,9 @@
       "cardSizeMedium": "Media",
       "cardSizeLarge": "Grande",
       "handedness": "Mano di scrittura",
-      "handednessDesc": "Mancino sposta le barre della penna e della gomma sul bordo destro della nota, lontano dalla mano che scrive",
-      "handednessRight": "Destrimano",
-      "handednessLeft": "Mancino",
+      "handednessDesc": "Mano sinistra: le barre della penna e della gomma passano sul bordo destro della nota, lontano dalla mano che scrive",
+      "handednessRight": "Mano destra",
+      "handednessLeft": "Mano sinistra",
       "autoGainAggressiveness": "Amplificazione guadagno registrazione",
       "autoGainAggressivenessDesc": "Valore predefinito per le nuove registrazioni: quanto amplificare il parlato debole in presenza di rumore di fondo forte e costante (ad es. in auto). Un valore più alto può anche rendere più forte lo stesso rumore di fondo. Regolabile singolarmente durante una registrazione in corso."
     },

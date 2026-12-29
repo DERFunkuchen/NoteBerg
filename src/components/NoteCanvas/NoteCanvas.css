@@ -2015,7 +2015,7 @@
    Left-handed layout (Settings › Appearance › Writing hand, displayPrefs.js)
    The pen and eraser bars hang down the right edge instead of the left, and
    the controls floating at the right edge step in by one bar width, so the
-   bars never cover them. The same width: TOOL_COLUMN_WIDTH in
+   collapsed bars do not cover them. The same width: TOOL_COLUMN_WIDTH in
    pdfPages/pageControls.js.
    ========================================================================== */
 

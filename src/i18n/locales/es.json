@@ -145,9 +145,9 @@
       "cardSizeMedium": "Mediano",
       "cardSizeLarge": "Grande",
       "handedness": "Mano de escritura",
-      "handednessDesc": "Zurdo mueve las barras del lápiz y del borrador al borde derecho de la nota, lejos de la mano con la que escribes",
-      "handednessRight": "Diestro",
-      "handednessLeft": "Zurdo",
+      "handednessDesc": "Mano izquierda: las barras del lápiz y del borrador pasan al borde derecho de la nota, lejos de la mano con la que escribes",
+      "handednessRight": "Mano derecha",
+      "handednessLeft": "Mano izquierda",
       "autoGainAggressiveness": "Refuerzo de ganancia al grabar",
       "autoGainAggressivenessDesc": "Valor predeterminado para nuevas grabaciones: cuánto reforzar el habla suave en un ruido de fondo fuerte y constante (por ejemplo, al conducir). Un valor más alto también puede hacer más fuerte el propio ruido de fondo. Se puede ajustar de forma individual durante una grabación en curso."
     },

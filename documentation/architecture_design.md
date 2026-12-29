@@ -224,7 +224,8 @@ A stylus switches to `draw`. In `draw`, scribbling over ink with a pen erases it
 (scratch-out); the pen toolbar switches this off, per device (`displayPrefs.js`).
 A left-handed layout (Settings › Appearance, per device, `displayPrefs.js`) hangs
 the pen and eraser bars on the right edge: the class `note-canvas--left-handed`
-on the editor root, CSS only.
+on the editor root and CSS, plus one reserved column for the PDF page button
+(`pdfPages/pageControls.js`).
 Pen presets (type, color, width) are saved per note
 in `penPresets`. Pipeline, rendering and undo: [note_editor_architecture.md](note_editor_architecture.md).
 

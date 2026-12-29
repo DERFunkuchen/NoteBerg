@@ -145,9 +145,9 @@
       "cardSizeMedium": "Médio",
       "cardSizeLarge": "Grande",
       "handedness": "Mão de escrita",
-      "handednessDesc": "Canhoto move as barras da caneta e da borracha para a margem direita da nota, longe da mão que escreve",
-      "handednessRight": "Destro",
-      "handednessLeft": "Canhoto",
+      "handednessDesc": "Mão esquerda: as barras da caneta e da borracha passam para a margem direita da nota, longe da mão que escreve",
+      "handednessRight": "Mão direita",
+      "handednessLeft": "Mão esquerda",
       "autoGainAggressiveness": "Reforço de ganho na gravação",
       "autoGainAggressivenessDesc": "Padrão para novas gravações: o quanto reforçar a fala suave num ruído de fundo forte e constante (por exemplo, ao conduzir). Um valor mais alto também pode tornar o próprio ruído de fundo mais alto. Pode ser ajustado individualmente durante uma gravação em curso."
     },

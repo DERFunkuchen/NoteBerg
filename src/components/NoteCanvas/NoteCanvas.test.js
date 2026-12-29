@@ -1495,6 +1495,52 @@ describe("NoteCanvas Class", () => {
       expect(noteCanvas._pageButtonReserved).toBeNull();
     });
 
+    it("moves the page button out of the bars' column, and back, as soon as the setting changes", async () => {
+      await noteCanvas.load("note-1");
+      const { renderPageButton, stopPageButton } = await import("./pdfPages/pageControls.js");
+      // jsdom lays nothing out: an editor 1400 by 900 holding a page as wide as
+      // it is, so the button belongs in the corner where the bars will hang
+      const scroller = noteCanvas.containerElement.querySelector(
+        ".note-canvas__scroller-container",
+      );
+      scroller.getBoundingClientRect = () => ({
+        left: 0,
+        top: 0,
+        right: 1400,
+        bottom: 900,
+        width: 1400,
+        height: 900,
+      });
+      vi.spyOn(noteCanvas, "pagesInOrder").mockReturnValue([
+        { id: "p1", x: 0, y: 0, width: 1400, height: 1700 },
+      ]);
+      vi.spyOn(noteCanvas, "_getFrameContext").mockReturnValue({
+        scrollLeft: 0,
+        scrollTop: 0,
+        zoom: 1,
+        offsetX: 0,
+        viewportWidth: 1400,
+        viewportHeight: 900,
+      });
+      renderPageButton(noteCanvas);
+      const button = noteCanvas._pdfControlsEl;
+      expect(button.hidden).toBe(false);
+      expect(button.style.left).toBe("1350px");
+
+      // Nothing scrolls and no time passes: the announcement alone moves it
+      localStorage.setItem("handedness", "left");
+      announce();
+      // 1400 wide, less the 40px column, the 10px margin and the 40px button
+      expect(button.style.left).toBe("1310px");
+      expect(button.hidden).toBe(false);
+
+      localStorage.setItem("handedness", "right");
+      announce();
+      expect(button.style.left).toBe("1350px");
+
+      stopPageButton(noteCanvas);
+    });
+
     it("stops listening when the note is closed", async () => {
       await noteCanvas.load("note-1");
       const root = noteCanvas.containerElement;
